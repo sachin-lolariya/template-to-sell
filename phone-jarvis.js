@@ -196,7 +196,7 @@ async function startBot() {
       const url = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/getUpdates?offset=${updateOffset}&timeout=30`;
       const updates = await new Promise((resolve) => {
         https.get(url, (res) => {
-          let data = ''; res.on('data', c => d += c);
+          let data = ''; res.on('data', c => data += c);
           res.on('end', () => {
             try { resolve(JSON.parse(data)); } catch (e) { resolve(null); }
           });
