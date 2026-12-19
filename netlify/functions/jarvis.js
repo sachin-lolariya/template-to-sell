@@ -1184,17 +1184,38 @@ Good day, Sachin. I am operating at 100% capacity in the Netlify Cloud 24/7.
     return { statusCode: 200, body: 'ok' };
   }
 
-  // Feature: 🕯️ 2D Horror Story Studio
-  if (text === '🕯️ 2D Horror Story' || text === '/horror' || text === '/story') {
+  // Feature: 🕯️ 2D Horror Story Studio & Reel Queue
+  if (text === '🕯️ 2D Horror Story') {
     await handleHorrorStoryMenu(chatId, currentRepo);
     return { statusCode: 200, body: 'ok' };
   }
 
-  if (text.startsWith('/horror ') || text.startsWith('/story ')) {
-    const customTheme = text.replace(/^\/(horror|story)\s+/i, '').trim();
-    const spec = `Create a standalone interactive 2D horror story web page at horror-story.html using HTML5 Canvas, JavaScript, and procedural Web Audio API (no external assets). Theme: "${customTheme}". Include atmospheric 2D canvas lighting/animations, branching story choices with multiple endings, horror sound synthesis, and responsive mobile + desktop controls.`;
-    await sendTelegram(chatId, `🕯️ *Building Custom 2D Horror Story:* _"${customTheme}"_`, MAIN_KEYBOARD);
-    await executeAutonomousBuild(chatId, currentRepo, spec);
+  if (text.startsWith('/reel') || text.startsWith('/horror') || text.startsWith('/story')) {
+    const customTheme = text.replace(/^\/(reel|horror|story)\s*/i, '').trim();
+    if (!customTheme) {
+      await sendTelegram(chatId, `🎬 *2D HORROR REEL GENERATOR (1080×1920 .MP4)*\n\nSend a story prompt like:\n\`/reel Raat ke 2 baje purane station par ek akeli ladki khadi thi\`\nor\n\`/horror A haunted mirror in an empty hostel room\`\n\nMake sure \`node telegram-reel-worker.js\` is running on your PC!`, MAIN_KEYBOARD);
+      return { statusCode: 200, body: 'ok' };
+    }
+
+    await new Promise((res) => {
+      const payload = Buffer.from(JSON.stringify({ chatId, story: customTheme, timestamp: Date.now() }));
+      const req = https.request({
+        hostname: 'ntfy.sh',
+        path: '/sachin-jarvis-reel-1710658979',
+        method: 'POST',
+        headers: {
+          'Title': 'JARVIS 2D Horror Reel Job',
+          'Priority': 'high',
+          'Content-Type': 'application/json',
+          'Content-Length': payload.length
+        }
+      }, () => res());
+      req.on('error', () => res());
+      req.write(payload);
+      req.end();
+    });
+
+    await sendTelegram(chatId, `🎬 *2D HORROR REEL QUEUED FOR PC RENDERER*\n\n• *Story:* _"${customTheme}"_\n• *Format:* 1080×1920 (9:16 Instagram Reel, 30fps)\n• *Voice:* Hindi (\`hi-IN-MadhurNeural\`)\n\n⏳ *Keep \`node telegram-reel-worker.js\` running on your PC — your finished .mp4 will be sent right back to this chat!*`, MAIN_KEYBOARD);
     return { statusCode: 200, body: 'ok' };
   }
 
