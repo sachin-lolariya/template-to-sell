@@ -372,12 +372,56 @@ const MAIN_KEYBOARD = {
       [{ text: '💡 Think & Suggest' }, { text: '⚡ Cloud Status' }],
       [{ text: '📂 Repositories' }, { text: '🌅 Morning Briefing' }],
       [{ text: '🌐 Live Website' }, { text: '🚀 Recent Commits' }],
-      [{ text: '❓ Help' }]
+      [{ text: '🕯️ 2D Horror Story' }, { text: '❓ Help' }]
     ],
     resize_keyboard: true,
     is_persistent: true
   }
 };
+
+// ==========================================
+// 2D HORROR STORY STUDIO (CODE GENERATOR)
+// ==========================================
+const HORROR_PRESETS = {
+  mansion: {
+    title: '🏚️ Haunted Mansion (2D Interactive)',
+    instruction: 'Create a standalone interactive 2D horror story web page at horror-story.html using HTML5 Canvas, JavaScript, and Web Audio API. Setting: A pitch-dark Victorian haunted mansion at midnight. Features: mouse/touch-controlled flashlight cone revealing eerie silhouettes and hidden clues, flickering candle/lightning effects, procedural Web Audio API ambient horror drone and scare stings (no external audio files), branching 2D story dialogue with multiple endings, mobile-friendly controls, and a link/button back to index.html.'
+  },
+  woods: {
+    title: '🌲 Whispering Woods (2D Survival)',
+    instruction: 'Create a standalone 2D survival horror story web page at horror-story.html using HTML5 Canvas, JavaScript, and Web Audio API. Setting: Fog-covered Whispering Woods at night. Features: 2D animated fog particles, swaying trees, glowing eyes in the dark, a dimming lantern meter, procedural Web Audio heartbeat and wind/whisper synthesis, branching narrative choices with survival/horror endings, and responsive mobile + desktop controls.'
+  },
+  asylum: {
+    title: '🏥 Abandoned Asylum (Psychological 2D)',
+    instruction: 'Create a standalone 2D psychological horror story web page at horror-story.html using HTML5 Canvas, JavaScript, and Web Audio API. Setting: An abandoned psychiatric asylum with CRT security-cam scanlines and static glitches. Features: sanity meter that distorts the 2D canvas visuals as tension rises, creepy security camera room-switching, procedural Web Audio static/drone effects, branching mystery story with multiple endings, and responsive mobile + desktop controls.'
+  }
+};
+
+async function handleHorrorStoryMenu(chatId, currentRepo) {
+  const menuText = `🕯️ *2D HORROR STORY STUDIO*
+
+Choose a 2D horror story template below and JARVIS will *write the complete HTML5 Canvas + Web Audio code* and commit it to \`${currentRepo}\` (at \`horror-story.html\`):
+
+• 🏚️ *Haunted Mansion* — Flashlight beam, silhouettes & branching mystery
+• 🌲 *Whispering Woods* — 2D fog, dimming lantern & survival endings
+• 🏥 *Abandoned Asylum* — CRT scanlines, sanity meter & glitch scares
+• 🎲 *AI Surprise Story* — JARVIS invents a unique 2D horror plot & builds it
+
+💡 *Or type:* \`/horror a haunted metro train\` to build any custom 2D horror story!`;
+
+  const inlineHorror = {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: '🏚️ Build Haunted Mansion 2D', callback_data: 'horror_build:mansion' }],
+        [{ text: '🌲 Build Whispering Woods 2D', callback_data: 'horror_build:woods' }],
+        [{ text: '🏥 Build Abandoned Asylum 2D', callback_data: 'horror_build:asylum' }],
+        [{ text: '🎲 AI Surprise 2D Horror Story', callback_data: 'horror_build:surprise' }]
+      ]
+    }
+  };
+
+  await sendTelegram(chatId, menuText, inlineHorror);
+}
 
 // ==========================================
 // FEATURE 1: AUTONOMOUS IDEA GENERATOR
@@ -982,6 +1026,21 @@ exports.handler = async (event) => {
       return { statusCode: 200, body: 'ok' };
     }
 
+    if (data.startsWith('horror_build:')) {
+      const presetKey = data.replace('horror_build:', '');
+      if (presetKey === 'surprise') {
+        await sendTelegram(chatId, `🎲 *Inventing an original 2D Horror Story concept...*`, MAIN_KEYBOARD);
+        const ideaPrompt = `Invent a chilling, original 2D interactive horror story concept (setting, monster/anomaly, 2D canvas visual mechanic, and twist ending) in 2-3 sentences.`;
+        const customConcept = await callGemini(ideaPrompt, false);
+        const fullSpec = `Create a standalone interactive 2D horror story web page at horror-story.html using HTML5 Canvas, JavaScript, and procedural Web Audio API (no external assets). Concept: ${customConcept || 'A cursed lighthouse keeper trapped in a time loop with a shadow figure.'} Include atmospheric 2D canvas lighting/animations, branching choices with multiple endings, horror sound synthesis, and responsive mobile + desktop controls.`;
+        await executeAutonomousBuild(chatId, currentRepo, fullSpec);
+      } else if (HORROR_PRESETS[presetKey]) {
+        await sendTelegram(chatId, `🕯️ *Initiating 2D Horror Build:* ${HORROR_PRESETS[presetKey].title}`, MAIN_KEYBOARD);
+        await executeAutonomousBuild(chatId, currentRepo, HORROR_PRESETS[presetKey].instruction);
+      }
+      return { statusCode: 200, body: 'ok' };
+    }
+
     return { statusCode: 200, body: 'ok' };
   }
 
@@ -1089,6 +1148,7 @@ Good day, Sachin. I am operating at 100% capacity in the Netlify Cloud 24/7.
 • 🎙️ *Stark Voice Control* - Send voice notes; I listen, transcribe, and code!
 • 📸 *Design-to-Code* - Send any UI screenshot or hand sketch to build it!
 • 💡 *Think & Suggest* - Brainstorms 3 creative upgrades with 1-tap builders
+• 🕯️ *2D Horror Story* - Builds playable 2D Canvas + Web Audio horror stories
 • ⚡ *Cloud Status* - Health, active repo & latest commit
 • 📂 *Repositories* - View & switch between your GitHub projects
 • 🌅 *Morning Briefing* - Daily 10:30 AM executive standup & bot fleet health
@@ -1121,6 +1181,20 @@ Good day, Sachin. I am operating at 100% capacity in the Netlify Cloud 24/7.
   // Feature 1: 💡 Think & Suggest
   if (text === '💡 Think & Suggest' || text === '/think' || text === '/suggest') {
     await handleThinkAndSuggest(chatId, currentRepo);
+    return { statusCode: 200, body: 'ok' };
+  }
+
+  // Feature: 🕯️ 2D Horror Story Studio
+  if (text === '🕯️ 2D Horror Story' || text === '/horror' || text === '/story') {
+    await handleHorrorStoryMenu(chatId, currentRepo);
+    return { statusCode: 200, body: 'ok' };
+  }
+
+  if (text.startsWith('/horror ') || text.startsWith('/story ')) {
+    const customTheme = text.replace(/^\/(horror|story)\s+/i, '').trim();
+    const spec = `Create a standalone interactive 2D horror story web page at horror-story.html using HTML5 Canvas, JavaScript, and procedural Web Audio API (no external assets). Theme: "${customTheme}". Include atmospheric 2D canvas lighting/animations, branching story choices with multiple endings, horror sound synthesis, and responsive mobile + desktop controls.`;
+    await sendTelegram(chatId, `🕯️ *Building Custom 2D Horror Story:* _"${customTheme}"_`, MAIN_KEYBOARD);
+    await executeAutonomousBuild(chatId, currentRepo, spec);
     return { statusCode: 200, body: 'ok' };
   }
 
