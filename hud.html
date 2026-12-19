@@ -579,48 +579,6 @@
         <div class="telemetry-val">Gemini 3.5</div>
         <div class="telemetry-detail">Multimodal Flash-Lite</div>
       </div>
-      <div class="telemetry-card">
-        <div class="telemetry-label">Android Bridge</div>
-        <div class="telemetry-val" id="bridgeStatus">Termux Ready</div>
-        <div class="telemetry-detail" id="bridgeDetail">Option 1 Native Hooks</div>
-      </div>
-    </section>
-
-    <!-- OPTION 1: ANDROID PHONE CONTROLS -->
-    <section class="phone-card">
-      <div class="phone-card-header">
-        <h3>📱 Android Native Phone Controls (Option 1)</h3>
-        <span style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--gold);">DEVICE BRIDGE</span>
-      </div>
-      <p style="font-size:0.85rem;color:var(--text-dim);line-height:1.4;">
-        Connect your Android phone via Termux to enable direct hardware actions on your device:
-      </p>
-      <div class="phone-grid">
-        <button class="phone-btn" onclick="triggerPhoneAction('torch on')">
-          <span>🔦</span>
-          <span>Torch ON</span>
-        </button>
-        <button class="phone-btn" onclick="triggerPhoneAction('torch off')">
-          <span>🌑</span>
-          <span>Torch OFF</span>
-        </button>
-        <button class="phone-btn" onclick="triggerPhoneAction('vibrate 500')">
-          <span>📳</span>
-          <span>Haptic Vibrate</span>
-        </button>
-        <button class="phone-btn" onclick="triggerPhoneAction('tts')">
-          <span>🗣️</span>
-          <span>Speak Aloud</span>
-        </button>
-        <button class="phone-btn" onclick="triggerPhoneAction('battery')">
-          <span>🔋</span>
-          <span>Check Battery</span>
-        </button>
-        <button class="phone-btn" onclick="triggerPhoneAction('open-url')">
-          <span>🌐</span>
-          <span>Open WebApp</span>
-        </button>
-      </div>
     </section>
 
     <!-- QUICK COMMAND CHIPS -->
@@ -651,13 +609,9 @@
           <span class="log-time">[00:00:03]</span>
           <span class="log-jarvis">JARVIS: Good day, Sachin. All systems operational at 100% capacity.</span>
         </div>
-        <div class="log-line">
-          <span class="log-time">[00:00:04]</span>
-          <span class="log-sys">BRIDGE: Android Termux hardware dispatcher initialized for Option 1.</span>
-        </div>
       </div>
       <div class="input-bar">
-        <input type="text" id="cmdInput" placeholder="Order JARVIS (e.g., 'Turn on flashlight', 'Design pricing table')..." />
+        <input type="text" id="cmdInput" placeholder="Order JARVIS (e.g., 'Add a dark mode toggle', 'Design pricing table')..." />
         <button class="btn btn-mic" id="micBtn" title="Speak to JARVIS">
           <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
@@ -757,25 +711,6 @@
       soundBeep();
       cmdInput.value = '';
 
-      // Check for phone hardware actions
-      const lower = cmd.toLowerCase();
-      if (lower.includes('torch') || lower.includes('flashlight') || lower.includes('vibrate') || lower.includes('battery')) {
-        addLog('BRIDGE', `Dispatching hardware order to Android mobile client...`, 'sys');
-        speakJarvis("Transmitting hardware instruction to your Android terminal, Sir.");
-        try {
-          await fetch('/.netlify/functions/device?action=command', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ command: cmd })
-          });
-          soundConfirm();
-          addLog('JARVIS', `Instruction queued for Android device: ${cmd}`, 'jarvis');
-        } catch (e) {
-          addLog('JARVIS', `Device queue offline or responding locally.`, 'err');
-        }
-        return;
-      }
-
       // Route through serverless chat API
       addLog('JARVIS', 'Formulating response via Gemini 3.5 Flash-Lite...', 'sys');
       try {
@@ -804,17 +739,6 @@
 
     function executeChip(chipText) {
       handleCommand(chipText);
-    }
-
-    function triggerPhoneAction(action) {
-      soundBeep();
-      addLog('PHONE', `Simulating/Dispatching Android action: ${action}`, 'gold');
-      speakJarvis(`Executing ${action} on Android node.`);
-      fetch('/.netlify/functions/device?action=command', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ command: action })
-      }).catch(() => {});
     }
 
     function testAudioFX() {

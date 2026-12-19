@@ -16,11 +16,6 @@
   status = 200
 
 [[redirects]]
-  from = "/api/device"
-  to = "/.netlify/functions/device"
-  status = 200
-
-[[redirects]]
   from = "/hud"
   to = "/hud.html"
   status = 200
